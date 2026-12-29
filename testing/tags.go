@@ -1,10 +1,10 @@
 package testing
 
 import (
+	"os"
 	"strings"
 	"testing"
 
-	goos "github.com/foomo/go/os"
 	tagx "github.com/foomo/go/testing/tag"
 )
 
@@ -53,9 +53,9 @@ func SkipTags(tags ...tagx.Tag) bool {
 		return true
 	}
 
-	envTags := goos.GetenvStringSlice(EnvTestTags, nil)
+	envTags := os.Getenv(EnvTestTags)
 	// always return false if there are non tags defined
-	if envTags == nil {
+	if envTags == "" {
 		return false
 	}
 
@@ -63,7 +63,8 @@ func SkipTags(tags ...tagx.Tag) bool {
 	allExclude := true
 	envTagsMap := make(map[tagx.Tag]bool, len(tags))
 
-	for _, s := range envTags {
+	for s := range strings.SplitSeq(envTags, ",") {
+		s = strings.TrimSpace(s)
 		include := !strings.HasPrefix(s, "-")
 
 		envTagsMap[tagx.Tag(strings.TrimPrefix(s, "-"))] = include

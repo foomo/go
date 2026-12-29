@@ -108,7 +108,7 @@ func writeAttrs(b *strings.Builder, groups []string, attrs []slog.Attr) {
 		}
 
 		if a.Value.Kind() == slog.KindGroup {
-			writeAttrs(b, append(groups, a.Key), a.Value.Group())
+			writeAttrs(b, append(slices.Clip(groups), a.Key), a.Value.Group())
 			continue
 		}
 
