@@ -1,20 +1,11 @@
 .*
-*.lock
 *.log
 *.pid
 *.retry
-*.tar
 *.out
 *.tgz
 *.zip
-*.key
-*.pem
-*.prof
-*.pprof
-*.profile
 /bin/
-/dist/
-/vendor/
 /tmp/
 
 ## GitHub
@@ -54,8 +45,3 @@ go.work.sum
 docs/.vitepress/*
 !docs/.vitepress/theme/
 !docs/.vitepress/config.mts
-
-.projectmem/events.jsonl
-.projectmem/watch.pid
-.projectmem/watch.log
-.projectmem/structure.json
