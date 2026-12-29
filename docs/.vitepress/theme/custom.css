@@ -19,7 +19,7 @@
 /* Inter variable (italic) */
 @font-face {
 	font-family: 'Inter';
-	src: url('/fonts/Inter-Italic-VariableCellage_opsz,wght.ttf') format('truetype');
+	src: url('/fonts/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
 	font-weight: 100 900;
 	font-optical-sizing: auto;
 	font-style: italic;
