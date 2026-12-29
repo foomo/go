@@ -98,7 +98,7 @@ Waits for the specified duration or until the context is canceled, whichever occ
 func WaitFor(ctx context.Context, fn func(context.Context) (bool, error), timeout, interval time.Duration) error
 ```
 
-Polls `fn` until it returns `true`, returns an error, or the timeout deadline elapses. Sleeps `interval` between attempts using context-aware `Sleep`, so a canceled context aborts the wait. Returns `context.DeadlineExceeded` if the deadline is reached without success.
+Polls `fn` until it returns `true` or the timeout deadline elapses. An error returned with `true` is returned as is; an error returned with `false` is retried. Sleeps `interval` between attempts using context-aware `Sleep`, so a canceled context aborts the wait. Returns `context.DeadlineExceeded` if the deadline is reached without success; if the last attempt returned an error, the result wraps both, so check it with `errors.Is`.
 
 ### ParseDuration
 
