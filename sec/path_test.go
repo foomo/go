@@ -87,6 +87,54 @@ func TestFilename(t *testing.T) {
 			elem:    []string{"file.txt"},
 			wantErr: "null byte in root path",
 		},
+		{
+			name:    "sibling prefix blocked",
+			root:    "/srv/data",
+			elem:    []string{"../data-secret/x"},
+			wantErr: "path traversal attempt",
+		},
+		{
+			name:    "traversal from dot root blocked",
+			root:    ".",
+			elem:    []string{"../x"},
+			wantErr: "path traversal attempt",
+		},
+		{
+			name:    "traversal from parent root blocked",
+			root:    "..",
+			elem:    []string{"../x"},
+			wantErr: "path traversal attempt",
+		},
+		{
+			name: "dot root",
+			root: ".",
+			elem: []string{"x"},
+			want: "x",
+		},
+		{
+			name: "slash root",
+			root: "/",
+			elem: []string{"x"},
+			want: "/x",
+		},
+		{
+			name: "parent root",
+			root: "..",
+			elem: []string{"x"},
+			want: "../x",
+		},
+		{
+			name: "dot slash root",
+			root: "./x",
+			elem: []string{"file.txt"},
+			want: "x/file.txt",
+		},
+		{
+			name: "trailing slash root",
+			root: "/tmp/",
+			elem: []string{"file.txt"},
+			want: "/tmp/file.txt",
+		},
 	}
 
 	for _, tt := range tests {
