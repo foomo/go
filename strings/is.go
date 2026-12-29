@@ -8,7 +8,7 @@ import (
 )
 
 var isNumericalRegex = sync.OnceValue(func() *regexp.Regexp {
-	return regexp.MustCompile(`^\d+.?\d*$`)
+	return regexp.MustCompile(`^\d+\.?\d*$`)
 })
 
 // IsEmpty checks if the given string is empty and returns true if it is, otherwise returns false.

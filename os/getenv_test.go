@@ -435,6 +435,18 @@ func ExampleGetenvStringSlice() {
 	// [foo bar]
 }
 
+func ExampleGetenvStringSlice_separator() {
+	defer func(sep string) { goos.SliceSeparator = sep }(goos.SliceSeparator)
+
+	goos.SliceSeparator = ";"
+	_ = os.Setenv("FOO", "foo;bar,baz")
+
+	fmt.Printf("%q\n", goos.GetenvStringSlice("FOO", nil))
+
+	// Output:
+	// ["foo" "bar,baz"]
+}
+
 func ExampleGetenvBoolSlice() {
 	_ = os.Setenv("FOO", "")
 	v, _ := goos.GetenvBoolSlice("FOO", nil)

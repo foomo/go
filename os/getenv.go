@@ -207,7 +207,7 @@ func GetenvStringSlice(key string, def []string) []string {
 		return def
 	}
 
-	value := strings.Split(str, ",")
+	value := strings.Split(str, SliceSeparator)
 	for i, s := range value {
 		value[i] = strings.TrimSpace(s)
 	}

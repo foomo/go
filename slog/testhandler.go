@@ -17,7 +17,7 @@ type (
 		w      io.Writer
 		level  slog.Leveler
 		groups []string
-		attrs  []slog.Attr
+		attrs  string // preformatted
 	}
 	// TestHandlerOption is a functional option for [NewTestHandler].
 	TestHandlerOption func(*testHandler)
@@ -57,7 +57,7 @@ func (h *testHandler) Handle(_ context.Context, r slog.Record) error {
 	}
 
 	_, _ = fmt.Fprintf(&b, "[%s] %s", r.Level.String(), r.Message)
-	writeAttrs(&b, h.groups, h.attrs)
+	b.WriteString(h.attrs)
 	r.Attrs(func(a slog.Attr) bool {
 		writeAttrs(&b, h.groups, []slog.Attr{a})
 		return true
@@ -69,11 +69,16 @@ func (h *testHandler) Handle(_ context.Context, r slog.Record) error {
 }
 
 func (h *testHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	var b strings.Builder
+
+	b.WriteString(h.attrs)
+	writeAttrs(&b, h.groups, attrs)
+
 	return &testHandler{
 		w:      h.w,
 		level:  h.level,
 		groups: h.groups,
-		attrs:  append(slices.Clone(h.attrs), attrs...),
+		attrs:  b.String(),
 	}
 }
 
@@ -86,6 +91,7 @@ func (h *testHandler) WithGroup(name string) slog.Handler {
 		w:      h.w,
 		level:  h.level,
 		groups: append(slices.Clone(h.groups), name),
+		attrs:  h.attrs,
 	}
 }
 

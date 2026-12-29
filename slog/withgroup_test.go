@@ -1,11 +1,33 @@
 package slog_test
 
 import (
+	"io"
 	"log/slog"
+	"strings"
 	"testing"
 
 	goslog "github.com/foomo/go/slog"
+	"github.com/stretchr/testify/assert"
 )
+
+type outputTB struct {
+	testing.TB
+	w io.Writer
+}
+
+func (t outputTB) Output() io.Writer {
+	return t.w
+}
+
+// TestWithGroupKeepsAttrs ensures attrs are kept when a group is opened later
+// and are qualified only with the groups open when they were added.
+func TestWithGroupKeepsAttrs(t *testing.T) {
+	var out strings.Builder
+
+	l := slog.New(goslog.NewTestHandler(outputTB{TB: t, w: &out}))
+	l.With("a", 1).WithGroup("g").With("b", 2).WithGroup("h").Info("m", "c", 3)
+	assert.Contains(t, out.String(), "[INFO] m a=1 g.b=2 g.h.c=3\n")
+}
 
 // TestWithGroupEmpty covers the empty-name short-circuit in WithGroup.
 // slog.Logger.WithGroup("") short-circuits in stdlib and never reaches the
