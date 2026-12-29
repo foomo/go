@@ -22,7 +22,7 @@ jobs:
       # Required to publish the results to the security tab
       security-events: write
     # https://github.com/google/osv-scanner-action/releases
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     with:
       # Keep in sync with the audit target of the Makefile
       scan-args: |-
