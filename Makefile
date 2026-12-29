@@ -81,7 +81,7 @@ test.bench:
 ## Run security audit
 audit:
 	@echo "〉security audit"
-	@osv-scanner --call-analysis=all --config=.osv-scanner.toml $(if $(GITHUB_ACTIONS),--format=gh-annotations) -r .
+	@osv-scanner --no-call-analysis=all --config=.osv-scanner.toml $(if $(GITHUB_ACTIONS),--format=gh-annotations) -r .
 
 ### Dependencies
 
