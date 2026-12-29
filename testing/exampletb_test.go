@@ -22,5 +22,5 @@ func ExampleNewExampleTB() {
 	// log called
 	// logf called with tb: *testing.ExampleTB
 	// error: error called
-	// error: error: error called with tb: *testing.ExampleTB
+	// error: error called with tb: *testing.ExampleTB
 }

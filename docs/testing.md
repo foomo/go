@@ -186,7 +186,7 @@ func TestCluster(t *testing.T) {
 func WaitForFreePorts(tb testing.TB, ports ...int)
 ```
 
-Waits in parallel for TCP connections to succeed on each of the given localhost ports. Each wait has a 10s timeout and calls `tb.Fatal` on failure. Useful for blocking until services started by the test have come up.
+Waits in parallel for TCP connections to succeed on each of the given localhost ports. Each wait has a 10s timeout; `tb.Fatal` is called once with all failures after every wait has ended. Useful for blocking until services started by the test have come up.
 
 ```go
 func TestServerStarts(t *testing.T) {

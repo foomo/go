@@ -70,7 +70,7 @@ func (t *ExampleTB) Error(args ...any) {
 func (t *ExampleTB) Errorf(format string, args ...any) {
 	t.failed = true
 	_, _ = fmt.Fprint(t.Output(), "error: ")
-	_, _ = fmt.Fprintf(t.Output(), "error: "+format, args...)
+	_, _ = fmt.Fprintf(t.Output(), format, args...)
 	_, _ = fmt.Fprint(t.Output(), "\n")
 }
 

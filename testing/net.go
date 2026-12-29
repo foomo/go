@@ -1,6 +1,7 @@
 package testing
 
 import (
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -29,24 +30,27 @@ func FreePorts(tb testing.TB, n int) []int {
 	return ports
 }
 
-// WaitForFreePorts blocks until each of ports becomes free on localhost,
-// failing tb if any does not become free within 10 seconds.
+// WaitForFreePorts blocks until each of ports accepts TCP connections on
+// localhost, failing tb if any does not within 10 seconds.
 func WaitForFreePorts(tb testing.TB, ports ...int) {
 	tb.Helper()
 
 	wg := sync.WaitGroup{}
+	errs := make([]error, len(ports))
 
-	for _, port := range ports {
+	for i, port := range ports {
 		wg.Add(1)
 
 		go func(port int) {
 			defer wg.Done()
 
-			if err := net.WaitForFreePort(tb.Context(), port, 10*time.Second); err != nil {
-				tb.Fatal(err)
-			}
+			errs[i] = net.WaitForFreePort(tb.Context(), port, 10*time.Second)
 		}(port)
 	}
 
 	wg.Wait()
+
+	if err := errors.Join(errs...); err != nil {
+		tb.Fatal(err)
+	}
 }
