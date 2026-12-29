@@ -4,9 +4,12 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"testing"
 	"time"
 
 	goos "github.com/foomo/go/os"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // ---------------------------------- helpers ----------------------------------
@@ -121,10 +124,6 @@ func ExampleGetenvInt32() {
 	v, _ = goos.GetenvInt32("FOO", 1)
 	fmt.Println(v)
 
-	_ = os.Setenv("FOO", "0x1F")
-	v, _ = goos.GetenvInt32("FOO", 0)
-	fmt.Println(v)
-
 	_ = os.Setenv("FOO", "2147483648")
 	_, err := goos.GetenvInt32("FOO", 0)
 	fmt.Println(err != nil)
@@ -132,7 +131,6 @@ func ExampleGetenvInt32() {
 	// Output:
 	// 1
 	// 2
-	// 31
 	// true
 }
 
@@ -223,6 +221,38 @@ func ExampleGetenvUint64() {
 	// Output:
 	// 1
 	// 18446744073709551615
+}
+
+func TestGetenv_integersAreBase10(t *testing.T) {
+	testBase10(t, goos.GetenvInt)
+	testBase10(t, goos.GetenvInt8)
+	testBase10(t, goos.GetenvInt16)
+	testBase10(t, goos.GetenvInt32)
+	testBase10(t, goos.GetenvInt64)
+	testBase10(t, goos.GetenvUint)
+	testBase10(t, goos.GetenvUint8)
+	testBase10(t, goos.GetenvUint16)
+	testBase10(t, goos.GetenvUint32)
+	testBase10(t, goos.GetenvUint64)
+}
+
+func testBase10[T any](t *testing.T, getenv func(string, T) (T, error)) {
+	t.Helper()
+
+	var def T
+
+	t.Run(fmt.Sprintf("%T", def), func(t *testing.T) {
+		t.Setenv("FOO", "010")
+
+		v, err := getenv("FOO", def)
+		require.NoError(t, err)
+		assert.EqualValues(t, 10, v)
+
+		t.Setenv("FOO", "0x10")
+
+		_, err = getenv("FOO", def)
+		assert.Error(t, err)
+	})
 }
 
 func ExampleGetenvFloat32() {
