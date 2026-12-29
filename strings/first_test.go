@@ -33,6 +33,7 @@ func TestFirstToUpper(t *testing.T) {
 		{"empty", "", ""},
 		{"single char", "a", "A"},
 		{"already upper", "Hello", "Hello"},
+		{"multibyte", "élan", "Élan"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -54,6 +55,7 @@ func TestFirstToLower(t *testing.T) {
 		{"empty", "", ""},
 		{"single char", "A", "a"},
 		{"already lower", "hello", "hello"},
+		{"multibyte", "Élan", "élan"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
