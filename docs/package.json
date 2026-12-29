@@ -5,6 +5,9 @@
 		"@catppuccin/vitepress": "0.1.2",
 		"vitepress": "1.6.4"
 	},
+	"overrides": {
+		"vite": "6.4.6"
+	},
 	"private": true,
 	"scripts": {
 		"dev": "vitepress dev",

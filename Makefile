@@ -32,7 +32,7 @@ endif
 
 .PHONY: check
 ## Run lint & tests
-check: tidy generate actionlint lint.fix test.race audit
+check: tidy actionlint generate lint.fix test.race audit
 
 .PHONY: lint
 ## Run linter
@@ -73,7 +73,7 @@ test.update:
 .PHONY: test.bench
 ## Run tests with -bench
 test.bench:
-	@GO_TEST_TAGS=-skip gotestsum -- -tags=safe -bench=. -benchmem ./...
+	@GO_TEST_TAGS=-skip go test -tags=safe -bench=. -benchmem ./...
 
 ### Security
 
@@ -81,7 +81,7 @@ test.bench:
 ## Run security audit
 audit:
 	@echo "〉security audit"
-	@osv-scanner --call-analysis=all --config=.osv-scanner.toml $(if $(GITHUB_ACTIONS),--format=gh-annotations) -r .
+	@osv-scanner --no-call-analysis=all --config=.osv-scanner.toml $(if $(GITHUB_ACTIONS),--format=gh-annotations) -r .
 
 ### Dependencies
 
@@ -127,9 +127,9 @@ godocs:
 ### Utils
 
 .PHONY: actionlint
-## Run actionlint
+## Lint GitHub Actions files with arbitre
 actionlint:
-	@actionlint
+	@arbitre
 
 .PHONY: help
 # https://patorjk.com/software/taag/#p=display&f=Future+Smooth&t=go&x=none&v=4&h=4&w=80&we=false

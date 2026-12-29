@@ -1,9 +1,15 @@
 name: Test Branch
 
 on:
+  push:
+    branches: [ main ]
   pull_request:
   merge_group:
   workflow_call:
+    inputs:
+      ref:
+        description: Git ref to test, defaults to the ref of the run
+        type: string
   workflow_dispatch:
 
 concurrency:
@@ -20,24 +26,22 @@ jobs:
     steps:
       # https://github.com/actions/checkout/releases
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      # https://github.com/actions/cache/releases
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/.cache/golangci-lint
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ hashFiles('**/go.sum', '.mise.toml') }}
+          restore-keys: |
+            go-${{ runner.os }}-
 
       # https://github.com/jdx/mise-action/releases
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-
-      # https://github.com/actions/setup-go/releases
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          check-latest: true
-          go-version-file: 'go.mod'
-
-      - name: Setup golangci-lint cache
-        # https://github.com/actions/cache/releases
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ hashFiles('**/go.mod') }}
-          restore-keys: |
-            golangci-lint-${{ runner.os }}--
 
       - name: Run tidy
         run: make tidy && git diff --exit-code
@@ -53,6 +57,7 @@ jobs:
 
       # https://github.com/codecov/codecov-action/releases
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        if: success() && github.ref == 'refs/heads/main'
         with:
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
