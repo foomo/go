@@ -39,13 +39,9 @@ func WaitForFreePorts(tb testing.TB, ports ...int) {
 	errs := make([]error, len(ports))
 
 	for i, port := range ports {
-		wg.Add(1)
-
-		go func(port int) {
-			defer wg.Done()
-
+		wg.Go(func() {
 			errs[i] = net.WaitForFreePort(tb.Context(), port, 10*time.Second)
-		}(port)
+		})
 	}
 
 	wg.Wait()

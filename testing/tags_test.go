@@ -3,6 +3,7 @@ package testing_test
 import (
 	"testing"
 
+	goos "github.com/foomo/go/os"
 	gotesting "github.com/foomo/go/testing"
 	tagx "github.com/foomo/go/testing/tag"
 	"github.com/stretchr/testify/assert"
@@ -98,4 +99,13 @@ func TestSkipTags(t *testing.T) {
 			assert.Equalf(t, tt.want, gotesting.SkipTags(tt.tags...), "skipTags(%v)", tt.tags)
 		})
 	}
+}
+
+func TestSkipTags_ignoresSliceSeparator(t *testing.T) {
+	defer func(sep string) { goos.SliceSeparator = sep }(goos.SliceSeparator)
+
+	goos.SliceSeparator = ";"
+
+	t.Setenv(gotesting.EnvTestTags, "-skip, -integration")
+	assert.True(t, gotesting.SkipTags(tagx.Integration))
 }
