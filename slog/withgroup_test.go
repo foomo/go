@@ -4,6 +4,7 @@ import (
 	"io"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 
 	goslog "github.com/foomo/go/slog"
@@ -27,6 +28,24 @@ func TestWithGroupKeepsAttrs(t *testing.T) {
 	l := slog.New(goslog.NewTestHandler(outputTB{TB: t, w: &out}))
 	l.With("a", 1).WithGroup("g").With("b", 2).WithGroup("h").Info("m", "c", 3)
 	assert.Contains(t, out.String(), "[INFO] m a=1 g.b=2 g.h.c=3\n")
+}
+
+// TestWithGroupConcurrent ensures parallel log calls do not share the backing
+// array of the open groups. It only fails with the race detector enabled.
+func TestWithGroupConcurrent(t *testing.T) {
+	l := slog.New(goslog.NewTestHandler(outputTB{TB: t, w: io.Discard})).
+		WithGroup("a").WithGroup("b").WithGroup("c")
+
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			for range 100 {
+				l.Info("m", slog.Group("x", "k", 1))
+			}
+		})
+	}
+
+	wg.Wait()
 }
 
 // TestWithGroupEmpty covers the empty-name short-circuit in WithGroup.
