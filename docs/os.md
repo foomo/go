@@ -47,7 +47,7 @@ func GetenvFloat64(key string, def float64) (float64, error)
 func GetenvDuration(key string, def time.Duration) (time.Duration, error)
 ```
 
-Integer types support the `0x` hex prefix.
+Integer types except `int` also accept the prefixes `0x`, `0o` and `0b`, and read a leading `0` as octal (`010` is 8). `GetenvInt` accepts base 10 only (`010` is 10).
 
 ### MustGetenv — Scalars
 
